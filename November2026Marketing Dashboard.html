@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>November 2026 Marketing Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#16202c;--mut:#5d6b7a;--line:#dfe5ec;--calls:#2f6fdb;--wa:#1f9d63;--crm:#d9902b;--hot:#1f9d63;--warm:#2f6fdb;--cold:#8fa3b8;--dead:#c8524a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mut:#93a2b3;--line:#2a3643;--calls:#5b97ff;--wa:#3cc489;--crm:#f0ae4d;--cold:#6d8196;--dead:#e0736b}}
+:root[data-theme=dark]{--bg:#10161d;--card:#18212b;--ink:#e8edf2;--mut:#93a2b3;--line:#2a3643;--calls:#5b97ff;--wa:#3cc489;--crm:#f0ae4d;--cold:#6d8196;--dead:#e0736b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:28px 0 8px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 14px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+button,select,input{font:inherit;color:inherit}
+.pill{border:1px solid var(--line);background:var(--card);padding:5px 12px;border-radius:99px;cursor:pointer}
+.pill:focus-visible,th:focus-visible{outline:2px solid var(--calls);outline-offset:2px}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.k{background:var(--card);padding:12px 14px}.k b{display:block;font-size:22px;font-weight:600;letter-spacing:-.01em}.k span{color:var(--mut);font-size:12px}.k i{display:block;font-style:normal;color:var(--mut);font-size:11.5px;margin-top:2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mut);font-size:12.5px;cursor:pointer;user-select:none}
+tr:last-child td{border-bottom:0}tfoot td{font-weight:600;border-top:1px solid var(--ink)}
+.bar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--line);min-width:120px}
+.bar u{display:block}.lg{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin:0 0 8px}
+.lg s{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;text-decoration:none}
+.row{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;padding:5px 14px}
+.row .bar{height:14px}.row em{font-style:normal;color:var(--mut);text-align:right;font-size:12.5px}
+.tools{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}select,input{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.good{color:var(--wa)}.bad{color:var(--dead)}.note{color:var(--mut);font-size:12.5px;margin-top:6px}
+</style></head><body><main>
+<h1>November 2026 marketing performance</h1>
+<p class="sub">Paid spend, leads, cost per lead, customer acquisition cost and return on ad spend, by branch, region and campaign. All amounts in ₹.</p>
+<div class="pills" id="reg" role="group" aria-label="Region filter"></div>
+<div class="kpis" id="kpis"></div>
+
+<h2>Branch performance</h2>
+<div class="lg"><span><s style="background:var(--calls)"></s>Calls</span><span><s style="background:var(--wa)"></s>WhatsApp messages</span><span><s style="background:var(--crm)"></s>CRM leads</span></div>
+<div class="box"><table id="bt"></table></div>
+<p class="note">Click a column heading to sort. Conversion = new clients ÷ paid leads. CAC = spend ÷ new clients. ROAS = net revenue (excl. GST) ÷ spend; “new-client ROAS” counts only revenue from clients who joined in November.</p>
+
+<h2>Region summary</h2>
+<div class="box"><table id="rt"></table></div>
+
+<h2>Leads by channel, per branch</h2>
+<div class="box" id="ch"></div>
+
+<h2>Lead quality in CRM</h2>
+<div class="lg"><span><s style="background:var(--hot)"></s>Hot, final interview, registered</span><span><s style="background:var(--warm)"></s>Warm, follow up, call back</span><span><s style="background:var(--cold)"></s>Cold</span><span><s style="background:var(--dead)"></s>Dead</span></div>
+<div class="box" id="q"></div>
+<p class="note">From the CRM advisor export. It covers all leads each branch holds, not only paid ones. Kottayam, Calicut and Mangalore are not in that export.</p>
+
+<h2>Campaigns</h2>
+<div class="tools"><select id="cc" aria-label="Channel"><option value="">All channels</option><option>Calls</option><option>WhatsApp</option><option>CRM</option></select><input id="cs" placeholder="Search campaign" aria-label="Search campaign"></div>
+<div class="box"><table id="ct"></table></div>
+</main>
+<script>
+const D={"rows":[{"branch":"Bangalore","region":"Karnataka","spend":15968,"leads":490,"calls":185,"wa":0,"crm":305,"newc":8,"rev":1219396,"revNew":928600,"gross":1276981,"crmTotal":476,"hot":14,"warm":340,"cold":103,"dead":19},{"branch":"Calicut","region":"Kerala","spend":3672,"leads":21,"calls":0,"wa":0,"crm":21,"newc":0,"rev":0,"revNew":0,"gross":0},{"branch":"Chennai","region":"Tamil Nadu","spend":34355,"leads":524,"calls":321,"wa":0,"crm":203,"newc":10,"rev":2286543,"revNew":1905322,"gross":2578698,"crmTotal":318,"hot":0,"warm":264,"cold":45,"dead":9},{"branch":"Coimbatore","region":"Tamil Nadu","spend":34470,"leads":595,"calls":154,"wa":316,"crm":125,"newc":1,"rev":811653,"revNew":397924,"gross":890700,"crmTotal":189,"hot":3,"warm":140,"cold":42,"dead":4},{"branch":"Hubli","region":"Karnataka","spend":84030,"leads":384,"calls":0,"wa":0,"crm":384,"newc":3,"rev":1385333,"revNew":510105,"gross":1499740,"crmTotal":198,"hot":0,"warm":74,"cold":64,"dead":9},{"branch":"Hyderabad","region":"AP & Telangana","spend":19288,"leads":663,"calls":235,"wa":245,"crm":183,"newc":3,"rev":1014798,"revNew":1014798,"gross":1064374,"crmTotal":276,"hot":0,"warm":180,"cold":84,"dead":12},{"branch":"Kakinada","region":"AP & Telangana","spend":31006,"leads":623,"calls":0,"wa":161,"crm":462,"newc":7,"rev":1015098,"revNew":509590,"gross":1120200,"crmTotal":411,"hot":1,"warm":315,"cold":84,"dead":11},{"branch":"Kochi","region":"Kerala","spend":26254,"leads":706,"calls":341,"wa":328,"crm":37,"newc":2,"rev":225000,"revNew":225000,"gross":265500,"crmTotal":52,"hot":0,"warm":25,"cold":26,"dead":1},{"branch":"Kottayam","region":"Kerala","spend":12322,"leads":53,"calls":0,"wa":0,"crm":53,"newc":2,"rev":225000,"revNew":225000,"gross":229500},{"branch":"Madurai","region":"Tamil Nadu","spend":21362,"leads":388,"calls":388,"wa":0,"crm":0,"newc":2,"rev":193220,"revNew":167797,"gross":228000,"crmTotal":72,"hot":1,"warm":47,"cold":20,"dead":4},{"branch":"Mangalore","region":"Karnataka","spend":0,"leads":0,"calls":0,"wa":0,"crm":0,"newc":1,"rev":374469,"revNew":374469,"gross":374469},{"branch":"Mysore","region":"Karnataka","spend":19496,"leads":410,"calls":230,"wa":0,"crm":180,"newc":2,"rev":486441,"revNew":359322,"gross":520000,"crmTotal":199,"hot":1,"warm":78,"cold":61,"dead":27},{"branch":"Nellore","region":"AP & Telangana","spend":31753,"leads":551,"calls":141,"wa":8,"crm":402,"newc":2,"rev":745385,"revNew":745385,"gross":745385,"crmTotal":300,"hot":1,"warm":213,"cold":77,"dead":7},{"branch":"Salem","region":"Tamil Nadu","spend":45723,"leads":387,"calls":293,"wa":0,"crm":94,"newc":8,"rev":1654322,"revNew":1298390,"gross":1952100,"crmTotal":75,"hot":1,"warm":52,"cold":17,"dead":4},{"branch":"Thrissur","region":"Kerala","spend":43031,"leads":720,"calls":451,"wa":207,"crm":62,"newc":6,"rev":812084,"revNew":812084,"gross":922095,"crmTotal":332,"hot":2,"warm":192,"cold":125,"dead":13},{"branch":"Trivandrum","region":"Kerala","spend":27214,"leads":595,"calls":445,"wa":119,"crm":31,"newc":9,"rev":782203,"revNew":315000,"gross":923000,"crmTotal":129,"hot":0,"warm":85,"cold":36,"dead":8},{"branch":"Vijayawada","region":"AP & Telangana","spend":28831,"leads":433,"calls":62,"wa":0,"crm":371,"newc":1,"rev":772542,"revNew":370000,"gross":800000,"crmTotal":276,"hot":0,"warm":248,"cold":20,"dead":8},{"branch":"Vizag","region":"AP & Telangana","spend":25994,"leads":657,"calls":0,"wa":168,"crm":489,"newc":2,"rev":501271,"revNew":501271,"gross":524000,"crmTotal":422,"hot":2,"warm":240,"cold":106,"dead":74}],"camp":[{"name":"Vijayawada Calls Mixed","branch":"Vijayawada","region":"AP & Telangana","ch":"Calls","leads":62,"spent":4230.0},{"name":"Nellore mix Novemeber call","branch":"Nellore","region":"AP & Telangana","ch":"Calls","leads":57,"spent":4573.0},{"name":"Trivandrum call mix","branch":"Trivandrum","region":"Kerala","ch":"Calls","leads":445,"spent":13832.0},{"name":"Hyderabad Calls Spain","branch":"Hyderabad","region":"AP & Telangana","ch":"Calls","leads":235,"spent":4847.0},{"name":"Salem BM Spain calls","branch":"Salem","region":"Tamil Nadu","ch":"Calls","leads":215,"spent":9216.0},{"name":"Chennai Foe Spain calls","branch":"Chennai","region":"Tamil Nadu","ch":"Calls","leads":202,"spent":5999.0},{"name":"Thrissur call spain","branch":"Thrissur","region":"Kerala","ch":"Calls","leads":295,"spent":6275.0},{"name":"Mysore Mix Lead calls","branch":"Mysore","region":"Karnataka","ch":"Calls","leads":115,"spent":6231.0},{"name":"Chennai calls Foe Ireland","branch":"Chennai","region":"Tamil Nadu","ch":"Calls","leads":119,"spent":5552.0},{"name":"Thrissur Mix Calls","branch":"Thrissur","region":"Kerala","ch":"Calls","leads":156,"spent":6357.0},{"name":"Kochi Mix Calls","branch":"Kochi","region":"Kerala","ch":"Calls","leads":341,"spent":13997.0},{"name":"Salem BM mix calls","branch":"Salem","region":"Tamil Nadu","ch":"Calls","leads":78,"spent":5630.0},{"name":"Madhurai mix Ads calls","branch":"Madurai","region":"Tamil Nadu","ch":"Calls","leads":293,"spent":15863.0},{"name":"Coimbatore mix calls","branch":"Coimbatore","region":"Tamil Nadu","ch":"Calls","leads":154,"spent":7066.0},{"name":"Nellore call Spain","branch":"Nellore","region":"AP & Telangana","ch":"Calls","leads":84,"spent":5911.0},{"name":"Madhurai call Spain","branch":"Madurai","region":"Tamil Nadu","ch":"Calls","leads":95,"spent":5499.0},{"name":"Kochi Spain Whatsapp Msg","branch":"Kochi","region":"Kerala","ch":"WhatsApp","leads":328,"spent":7891.0},{"name":"Trivandrum Whatsapp Spain","branch":"Trivandrum","region":"Kerala","ch":"WhatsApp","leads":119,"spent":5570.0},{"name":"Thrissur spain whatsapp","branch":"Thrissur","region":"Kerala","ch":"WhatsApp","leads":207,"spent":8748.0},{"name":"Coimbatore spain whatsapp","branch":"Coimbatore","region":"Tamil Nadu","ch":"WhatsApp","leads":316,"spent":7057.0},{"name":"Mysore spain Calls","branch":"Mysore","region":"Karnataka","ch":"Calls","leads":115,"spent":6689.0},{"name":"Nellore spain whatsapp ","branch":"Nellore","region":"AP & Telangana","ch":"WhatsApp","leads":8,"spent":242.0},{"name":"Vizag Spain whatspp","branch":"Vizag","region":"AP & Telangana","ch":"WhatsApp","leads":168,"spent":7094.0},{"name":"Hyderabad spain whatsapp","branch":"Hyderabad","region":"AP & Telangana","ch":"WhatsApp","leads":245,"spent":4053.0},{"name":"Bangolore spain calls","branch":"Bangalore","region":"Karnataka","ch":"Calls","leads":185,"spent":8890.0},{"name":"whatsapp kakinada","branch":"Kakinada","region":"AP & Telangana","ch":"WhatsApp","leads":161,"spent":14423.0},{"name":"Nellore CRM Leads","branch":"Nellore","region":"AP & Telangana","ch":"CRM","leads":22,"spent":3826.0},{"name":"Hubli Oct CRM","branch":"Hubli","region":"Karnataka","ch":"CRM","leads":337,"spent":80329.0},{"name":"Hubli WV CRM","branch":"Hubli","region":"Karnataka","ch":"CRM","leads":47,"spent":3701.0},{"name":"Vijayawada WV CRM","branch":"Vijayawada","region":"AP & Telangana","ch":"CRM","leads":312,"spent":22105.0},{"name":"Nellore WV CRM","branch":"Nellore","region":"AP & Telangana","ch":"CRM","leads":380,"spent":17201.0},{"name":"Hyderabad WV CRM","branch":"Hyderabad","region":"AP & Telangana","ch":"CRM","leads":183,"spent":10388.0},{"name":"Kakinada WV CRM","branch":"Kakinada","region":"AP & Telangana","ch":"CRM","leads":426,"spent":13971.0},{"name":"Bangolore Leads CRM","branch":"Bangalore","region":"Karnataka","ch":"CRM","leads":305,"spent":7079.0},{"name":"Vizag Campaign CRM","branch":"Vizag","region":"AP & Telangana","ch":"CRM","leads":489,"spent":18900.0},{"name":"Mysore Branch ad CRM","branch":"Mysore","region":"Karnataka","ch":"CRM","leads":180,"spent":6576.0},{"name":"Kakinada ads CRM","branch":"Kakinada","region":"AP & Telangana","ch":"CRM","leads":36,"spent":2612.0},{"name":"Vijayawada Lead July CRM","branch":"Vijayawada","region":"AP & Telangana","ch":"CRM","leads":59,"spent":2495.0},{"name":"Tvm Leads CRM","branch":"Trivandrum","region":"Kerala","ch":"CRM","leads":31,"spent":7811.0},{"name":"Kottayam CRM","branch":"Kottayam","region":"Kerala","ch":"CRM","leads":53,"spent":12322.0},{"name":"Calicut CRM","branch":"Calicut","region":"Kerala","ch":"CRM","leads":21,"spent":3672.0},{"name":"Kochi CRM","branch":"Kochi","region":"Kerala","ch":"CRM","leads":37,"spent":4367.0},{"name":"Thrissur CRM","branch":"Thrissur","region":"Kerala","ch":"CRM","leads":62,"spent":21651.0},{"name":"Coimbator CRM","branch":"Coimbatore","region":"Tamil Nadu","ch":"CRM","leads":125,"spent":20348.0},{"name":"Salem CRM","branch":"Salem","region":"Tamil Nadu","ch":"CRM","leads":94,"spent":30877.0},{"name":"Chennai CRM","branch":"Chennai","region":"Tamil Nadu","ch":"CRM","leads":203,"spent":22804.0}]};let R='All',S={k:'spend',d:-1};
+const REGS=['All','Kerala','Tamil Nadu','Karnataka','AP & Telangana'];
+const n=x=>Math.round(x).toLocaleString('en-IN');
+const m=x=>x>=1e7?'₹'+(x/1e7).toFixed(2)+' Cr':x>=1e5?'₹'+(x/1e5).toFixed(2)+' L':'₹'+n(x);
+const dv=(a,b)=>b?a/b:null,x2=v=>v==null?'–':v.toFixed(2)+'x',pc=v=>v==null?'–':(v*100).toFixed(1)+'%',rs=v=>v==null?'–':'₹'+n(v);
+const sum=(a,f)=>a.reduce((s,r)=>s+(r[f]||0),0);
+const F=['spend','leads','calls','wa','crm','newc','rev','revNew','gross'];
+function agg(a){const o={};F.forEach(f=>o[f]=sum(a,f));o.cpl=dv(o.spend,o.leads);o.cac=dv(o.spend,o.newc);o.conv=dv(o.newc,o.leads);o.roas=o.spend?o.rev/o.spend:null;o.roasN=o.spend?o.revNew/o.spend:null;return o}
+const rows=()=>D.rows.filter(r=>R=='All'||r.region==R);
+const bar=(a,c)=>{const t=c.reduce((s,k)=>s+a[k[0]],0)||1;return '<div class="bar">'+c.map(k=>`<u title="${k[2]}: ${n(a[k[0]])}" style="width:${a[k[0]]/t*100}%;background:var(${k[1]})"></u>`).join('')+'</div>'};
+const CH=[['calls','--calls','Calls'],['wa','--wa','WhatsApp'],['crm','--crm','CRM']];
+function render(){
+ const rr=rows(),t=agg(rr);
+ document.getElementById('reg').innerHTML=REGS.map(g=>`<button class="pill ${g==R?'on':''}" onclick="R='${g.replace("&","&")}';render()">${g}</button>`).join('');
+ document.getElementById('kpis').innerHTML=[
+  ['Marketing spend',m(t.spend),n(D.camp.filter(c=>R=='All'||c.region==R).length)+' campaigns'],
+  ['Paid leads',n(t.leads),`${n(t.calls)} calls · ${n(t.wa)} WhatsApp · ${n(t.crm)} CRM`],
+  ['Cost per lead',rs(t.cpl),'spend ÷ leads'],
+  ['New clients',n(t.newc),'conversion '+pc(t.conv)],
+  ['CAC',rs(t.cac),'spend ÷ new clients'],
+  ['Net revenue',m(t.rev),'new clients '+m(t.revNew)],
+  ['ROAS',x2(t.roas),'new-client ROAS '+x2(t.roasN)]
+ ].map(k=>`<div class="k"><span>${k[0]}</span><b>${k[1]}</b><i>${k[2]}</i></div>`).join('');
+ // branch table
+ const H=[['branch','Branch'],['spend','Spend'],['leads','Paid leads'],['ch','Calls / WhatsApp / CRM'],['cpl','CPL'],['newc','New clients'],['conv','Conversion'],['cac','CAC'],['gross','Gross revenue'],['roas','ROAS'],['roasN','New-client ROAS']];
+ const B=rr.map(r=>Object.assign({branch:r.branch,region:r.region},agg([r]))).sort((a,b)=>{const x=a[S.k]??-1,y=b[S.k]??-1;return (S.k=='branch'?x.localeCompare(y):x-y)*S.d*(S.k=='branch'?-1:1)});
+ const rc=(v,hi)=>v==null?'':(hi?(v>=1?'good':'bad'):'');
+ document.getElementById('bt').innerHTML='<thead><tr>'+H.map(h=>`<th tabindex="0" onclick="S={k:'${h[0]=='ch'?'leads':h[0]}',d:S.k=='${h[0]}'?-S.d:-1};render()">${h[1]}${S.k==h[0]?(S.d<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>'+
+  B.map(b=>`<tr><td>${b.branch}</td><td>${m(b.spend)}</td><td>${n(b.leads)}</td><td>${bar(b,CH)}</td><td>${rs(b.cpl)}</td><td>${n(b.newc)}</td><td>${pc(b.conv)}</td><td>${rs(b.cac)}</td><td>${m(b.gross)}</td><td class="${rc(b.roas,1)}">${x2(b.roas)}</td><td class="${rc(b.roasN,1)}">${x2(b.roasN)}</td></tr>`).join('')+
+  `</tbody><tfoot><tr><td>Total</td><td>${m(t.spend)}</td><td>${n(t.leads)}</td><td>${bar(t,CH)}</td><td>${rs(t.cpl)}</td><td>${n(t.newc)}</td><td>${pc(t.conv)}</td><td>${rs(t.cac)}</td><td>${m(t.gross)}</td><td>${x2(t.roas)}</td><td>${x2(t.roasN)}</td></tr></tfoot>`;
+ // region table
+ const G=REGS.slice(1).map(g=>Object.assign({g},agg(D.rows.filter(r=>r.region==g))));
+ document.getElementById('rt').innerHTML='<thead><tr>'+['Region','Spend','Paid leads','Calls','WhatsApp','CRM','CPL','New clients','CAC','Net revenue','ROAS'].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+
+  G.map(g=>`<tr><td>${g.g}</td><td>${m(g.spend)}</td><td>${n(g.leads)}</td><td>${n(g.calls)}</td><td>${n(g.wa)}</td><td>${n(g.crm)}</td><td>${rs(g.cpl)}</td><td>${n(g.newc)}</td><td>${rs(g.cac)}</td><td>${m(g.rev)}</td><td>${x2(g.roas)}</td></tr>`).join('')+'</tbody>';
+ // channel rows
+ const mx=Math.max(...rr.map(r=>r.leads),1);
+ document.getElementById('ch').innerHTML=[...rr].sort((a,b)=>b.leads-a.leads).filter(r=>r.leads).map(r=>`<div class="row"><span>${r.branch}</span><div style="width:${r.leads/mx*100}%;min-width:30px">${bar(r,CH)}</div><em>${n(r.leads)}</em></div>`).join('');
+ // quality
+ const Q=rr.filter(r=>r.crmTotal).sort((a,b)=>b.crmTotal-a.crmTotal),qm=Math.max(...Q.map(r=>r.crmTotal),1);
+ const QC=[['hot','--hot','Hot'],['warm','--warm','Warm'],['cold','--cold','Cold'],['dead','--dead','Dead']];
+ document.getElementById('q').innerHTML=Q.map(r=>{const o=Object.assign({},r,{warm:r.warm+(r.crmTotal-r.hot-r.warm-r.cold-r.dead)});return `<div class="row"><span>${r.branch}</span><div style="width:${r.crmTotal/qm*100}%;min-width:30px">${bar(o,QC)}</div><em>${pc((r.cold+r.dead)/r.crmTotal)} cold/dead</em></div>`}).join('')||'<p class="note" style="padding:8px 14px">No CRM stage data for this selection.</p>';
+ camps()}
+function camps(){
+ const c=document.getElementById('cc').value,s=document.getElementById('cs').value.toLowerCase();
+ const L=D.camp.filter(x=>(R=='All'||x.region==R)&&(!c||x.ch==c)&&x.name.toLowerCase().includes(s)).sort((a,b)=>b.spent-a.spent);
+ const t=agg(L.map(x=>({spend:x.spent,leads:x.leads})));
+ document.getElementById('ct').innerHTML='<thead><tr>'+['Campaign','Branch','Channel','Spend','Leads','CPL'].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+L.map(x=>`<tr><td>${x.name}</td><td>${x.branch}</td><td>${x.ch}</td><td>${m(x.spent)}</td><td>${n(x.leads)}</td><td>${rs(x.spent/x.leads)}</td></tr>`).join('')+`</tbody><tfoot><tr><td>${L.length} campaigns</td><td></td><td></td><td>${m(t.spend)}</td><td>${n(t.leads)}</td><td>${rs(t.cpl)}</td></tr></tfoot>`}
+document.getElementById('cc').onchange=camps;document.getElementById('cs').oninput=camps;render();
+</script></body></html>
